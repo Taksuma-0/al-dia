@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Al Día · prototipo</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<style>
+  /* Uso: pantallas.html?p=3&modo=mockup  (modo=wire para el wireframe) */
+  :root {
+    --tinta: #15213b;      /* azul profundo: texto y marca */
+    --tinta-2: #4a5570;
+    --tinta-3: #7a8499;
+    --fondo: #f4f6fa;
+    --tarjeta: #ffffff;
+    --borde: #e1e6ef;
+    --marca: #1f4fa3;      /* azul de acción */
+    --marca-suave: #e6eefb;
+    --verde: #1d8a57;  --verde-suave: #e3f4ea;
+    --ambar: #c98a00;  --ambar-suave: #fdf1d6;
+    --rojo: #c4402b;   --rojo-suave: #fbe6e2;
+    --gris: #8a93a6;   --gris-suave: #eceff4;
+    --titulo: "Source Serif 4", Georgia, serif;
+    --texto: "Source Sans 3", "Segoe UI", sans-serif;
+  }
+  body.wire {
+    --tinta: #2b2b2b; --tinta-2: #5c5c5c; --tinta-3: #8c8c8c;
+    --fondo: #ffffff; --tarjeta: #ffffff; --borde: #9e9e9e;
+    --marca: #3a3a3a; --marca-suave: #eeeeee;
+    --verde: #6f6f6f; --verde-suave: #f1f1f1;
+    --ambar: #6f6f6f; --ambar-suave: #f1f1f1;
+    --rojo: #6f6f6f;  --rojo-suave: #f1f1f1;
+    --gris: #9e9e9e;  --gris-suave: #f4f4f4;
+    --titulo: "Source Sans 3", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { min-height: 100vh; overflow: hidden; background: #dfe4ec; display: flex; align-items: center; justify-content: center; font-family: var(--texto); color: var(--tinta); }
+  .telefono { width: 390px; height: 844px; overflow: hidden; position: relative; flex: none; background: var(--fondo); color: var(--tinta); font-family: var(--texto); font-size: 16px; line-height: 1.35; -webkit-font-smoothing: antialiased; border-radius: 46px; box-shadow: 0 0 0 10px #15213b, 0 30px 60px rgba(21,33,59,.35); transform-origin: center center; }
+  [data-ir], [data-accion], .op { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .btn[data-ir]:active, .btn[data-accion]:active { filter: brightness(.92); }
+  .fila-ob[data-ir]:hover { background: var(--gris-suave); }
+  .aviso-flot { position: absolute; left: 20px; right: 20px; bottom: 110px; background: #15213b; color: #fff; border-radius: 14px; padding: 13px 16px; font-size: 15px; box-shadow: 0 10px 30px rgba(0,0,0,.25); opacity: 0; transform: translateY(10px); transition: .25s; pointer-events: none; z-index: 5; }
+  .aviso-flot.ver { opacity: 1; transform: none; }
+  .guia { position: fixed; left: 28px; top: 28px; max-width: 300px; font-size: 14.5px; color: #4a5570; line-height: 1.45; }
+  .guia b { display: block; font-family: var(--titulo); font-size: 22px; color: #15213b; margin-bottom: 6px; }
+  .guia a { color: #1f4fa3; font-weight: 600; cursor: pointer; text-decoration: underline; }
+  @media (max-width: 1100px) { .guia { display: none; } }
+  @media (max-width: 500px) { body { background: var(--fondo); } .telefono { border-radius: 0; box-shadow: none; } }
+  .pantalla { display: none; height: 844px; flex-direction: column; }
+  .pantalla.activa { display: flex; }
+  .barra { height: 44px; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 600; flex: none; }
+  .barra .ic { display: flex; gap: 6px; align-items: center; }
+  .barra .ic i { display: block; width: 17px; height: 10px; border-radius: 2px; background: var(--tinta); opacity: .85; }
+  .barra .ic i:first-child { width: 15px; clip-path: polygon(0 100%, 100% 0, 100% 100%); border-radius: 0; }
+  .barra .ic i:last-child { width: 24px; border: 1.6px solid var(--tinta); background: linear-gradient(90deg, var(--tinta) 72%, transparent 72%); background-clip: content-box; padding: 1.5px; height: 12px; opacity: 1; }
+  .cuerpo { flex: 1; padding: 8px 20px 0; display: flex; flex-direction: column; overflow: hidden; }
+  .pie-acc { padding: 12px 20px 30px; flex: none; }
+  .top { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 14px; }
+  .volver { font-size: 15px; color: var(--marca); font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .volver::before { content: ""; width: 9px; height: 9px; border-left: 2.2px solid currentColor; border-bottom: 2.2px solid currentColor; transform: rotate(45deg); }
+  h1 { font-family: var(--titulo); font-weight: 600; font-size: 27px; line-height: 1.15; margin: 0 0 6px; letter-spacing: -.01em; }
+  h2 { font-family: var(--titulo); font-weight: 600; font-size: 20px; margin: 0 0 4px; }
+  .sub { color: var(--tinta-2); font-size: 16px; margin: 0 0 18px; }
+  .eti { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--tinta-3); margin: 0 0 8px; }
+  .tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; }
+  body:not(.wire) .tarjeta { box-shadow: 0 1px 2px rgba(21,33,59,.05); border-color: #e7ebf2; }
+  .btn { display: block; width: 100%; border: 0; border-radius: 14px; padding: 15px; font: 700 17px var(--texto); text-align: center; background: var(--marca); color: #fff; }
+  body.wire .btn { background: #fff; color: #2b2b2b; border: 2px solid #2b2b2b; }
+  .btn.sec { background: transparent; color: var(--marca); border: 1.5px solid var(--borde); margin-top: 10px; }
+  body.wire .btn.sec { border: 1.5px dashed #6f6f6f; }
+  .enlace { text-align: center; color: var(--marca); font-weight: 600; font-size: 15px; margin-top: 14px; }
+  /* logo */
+  .logo { display: flex; align-items: center; gap: 10px; font-family: var(--titulo); font-weight: 600; font-size: 22px; }
+  .logo svg { width: 34px; height: 34px; }
+  body.wire .logo svg { display: none; }
+  body.wire .logo::before { content: ""; width: 34px; height: 34px; border: 1.5px solid #6f6f6f; background: linear-gradient(45deg, transparent 48%, #9e9e9e 49%, #9e9e9e 51%, transparent 52%), linear-gradient(-45deg, transparent 48%, #9e9e9e 49%, #9e9e9e 51%, transparent 52%); }
+  /* semáforo */
+  .punto { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+  .v { background: var(--verde); } .a { background: var(--ambar); } .r { background: var(--rojo); } .g { background: var(--gris); }
+  body.wire .punto { background: #fff; border: 2px solid #6f6f6f; }
+  body.wire .punto.v::after { content: "V"; } body.wire .punto.a::after { content: "A"; } body.wire .punto.r::after { content: "R"; }
+  body.wire .punto::after { display: block; font-size: 8px; font-weight: 700; text-align: center; line-height: 10px; color: #5c5c5c; }
+  .fila-ob { display: flex; gap: 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--borde); }
+  .fila-ob:last-child { border-bottom: 0; }
+  .fila-ob .tx { flex: 1; }
+  .fila-ob .tt { font-weight: 600; font-size: 16.5px; }
+  .fila-ob .dd { font-size: 14px; color: var(--tinta-2); }
+  .fila-ob .chev { width: 8px; height: 8px; border-right: 2px solid var(--tinta-3); border-top: 2px solid var(--tinta-3); transform: rotate(45deg); }
+  .chip { display: inline-block; font-size: 12.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; }
+  .chip.v { background: var(--verde-suave); color: var(--verde); } .chip.a { background: var(--ambar-suave); color: #8a5d00; } .chip.r { background: var(--rojo-suave); color: var(--rojo); }
+  body.wire .chip { background: #f1f1f1 !important; color: #3a3a3a !important; border: 1px solid #9e9e9e; }
+  .resumen { border-radius: 18px; padding: 16px 18px; display: flex; gap: 14px; align-items: center; margin-bottom: 18px; background: var(--ambar-suave); border: 1px solid #f3dfa8; }
+  body.wire .resumen { background: #f4f4f4; border: 1.5px solid #9e9e9e; }
+  .anillo { width: 54px; height: 54px; border-radius: 50%; flex: none; display: grid; place-items: center; font-weight: 700; font-size: 15px; background: conic-gradient(var(--verde) 0 66%, var(--rojo) 66% 100%); position: relative; }
+  .anillo::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--ambar-suave); }
+  .anillo span { position: relative; }
+  body.wire .anillo { background: #fff; border: 2px solid #6f6f6f; } body.wire .anillo::before { display: none; }
+  /* opciones de perfil */
+  .op { display: flex; gap: 12px; align-items: center; border: 1.5px solid var(--borde); background: var(--tarjeta); border-radius: 14px; padding: 13px 14px; margin-bottom: 10px; font-weight: 600; }
+  .op .ico { width: 38px; height: 38px; border-radius: 10px; background: var(--gris-suave); display: grid; place-items: center; flex: none; }
+  .op .ico svg { width: 22px; height: 22px; stroke: var(--tinta-2); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .op small { display: block; font-weight: 400; color: var(--tinta-2); font-size: 13.5px; }
+  .op.sel { border-color: var(--marca); background: var(--marca-suave); }
+  .op.sel .ico { background: var(--marca); } .op.sel .ico svg { stroke: #fff; }
+  body.wire .op.sel { border: 2.5px solid #2b2b2b; background: #f4f4f4; } body.wire .op.sel .ico { background: #9e9e9e; }
+  .op .marca { margin-left: auto; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--borde); flex: none; }
+  .op.sel .marca { border: 0; background: var(--marca) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6 11.5l3.2 3.2L16 8' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  body.wire .op.sel .marca { background-color: #3a3a3a; }
+  .dos { display: flex; gap: 10px; }
+  .dos .op { flex: 1; justify-content: center; }
+  /* pasos */
+  .pasos { display: flex; gap: 6px; margin: 0 0 16px; }
+  .pasos i { flex: 1; height: 5px; border-radius: 9px; background: var(--borde); }
+  .pasos i.ok { background: var(--marca); }
+  .paso-n { width: 30px; height: 30px; border-radius: 50%; background: var(--marca); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 15px; flex: none; }
+  body.wire .paso-n { background: #fff; color: #2b2b2b; border: 2px solid #2b2b2b; }
+  .simple { font-size: 17px; line-height: 1.45; }
+  .simple b { color: var(--tinta); }
+  .tabla { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .tabla td { padding: 9px 0; border-bottom: 1px solid var(--borde); }
+  .tabla td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .tabla tr.tot td { border-bottom: 0; font-weight: 700; font-size: 17px; padding-top: 12px; }
+  .sin { color: var(--tinta-3); font-size: 13px; }
+  .grande { font-family: var(--titulo); font-weight: 600; font-size: 40px; letter-spacing: -.02em; margin: 2px 0; font-variant-numeric: tabular-nums; }
+  .aviso { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; color: var(--tinta-2); background: var(--marca-suave); border-radius: 12px; padding: 11px 13px; margin-bottom: 10px; }
+  .aviso b { color: var(--tinta); }
+  body.wire .aviso { background: #f4f4f4; border: 1px dashed #9e9e9e; }
+  .i { width: 20px; height: 20px; border-radius: 50%; border: 1.8px solid var(--marca); color: var(--marca); font-weight: 700; font-size: 12px; display: grid; place-items: center; flex: none; margin-top: 1px; }
+  .subida { border: 2px dashed var(--borde); border-radius: 16px; padding: 22px 16px; text-align: center; color: var(--tinta-2); margin-bottom: 12px; background: var(--tarjeta); }
+  .subida b { display: block; color: var(--tinta); font-size: 16px; }
+  .archivo { display: flex; gap: 12px; align-items: center; }
+  .pdf { width: 42px; height: 50px; border-radius: 6px; background: var(--rojo-suave); color: var(--rojo); font-weight: 700; font-size: 12px; display: grid; place-items: center; flex: none; border: 1px solid #f1c9c1; }
+  body.wire .pdf { background: #f4f4f4; color: #3a3a3a; border: 1.5px solid #6f6f6f; }
+  .check-ok { width: 26px; height: 26px; border-radius: 50%; background: var(--verde); flex: none; display: grid; place-items: center; }
+  .check-ok svg { width: 16px; height: 16px; }
+  body.wire .check-ok { background: #fff; border: 2px solid #3a3a3a; } body.wire .check-ok svg path { stroke: #3a3a3a; }
+  .listo { text-align: center; padding-top: 30px; }
+  .sello { width: 118px; height: 118px; border-radius: 50%; margin: 0 auto 20px; background: var(--verde-suave); display: grid; place-items: center; }
+  .sello div { width: 82px; height: 82px; border-radius: 50%; background: var(--verde); display: grid; place-items: center; }
+  .sello svg { width: 44px; height: 44px; }
+  body.wire .sello { background: #fff; border: 2px dashed #9e9e9e; } body.wire .sello div { background: #fff; border: 2.5px solid #3a3a3a; } body.wire .sello svg path { stroke: #3a3a3a; }
+  .kv { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--borde); font-size: 15px; }
+  .kv:last-child { border-bottom: 0; }
+  .kv span:first-child { color: var(--tinta-2); }
+  .kv span:last-child { font-weight: 600; text-align: right; }
+  .cont { display: flex; gap: 12px; align-items: center; }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; background: #dbe4f5; color: var(--marca); font-weight: 700; display: grid; place-items: center; flex: none; }
+  body.wire .avatar { background: #f1f1f1; color: #3a3a3a; border: 1.5px solid #9e9e9e; }
+  .nav { display: flex; justify-content: space-around; border-top: 1px solid var(--borde); background: var(--tarjeta); padding: 9px 0 26px; flex: none; }
+  .nav div { font-size: 11.5px; color: var(--tinta-3); text-align: center; font-weight: 600; }
+  .nav div i { display: block; width: 22px; height: 22px; margin: 0 auto 3px; border-radius: 6px; border: 2px solid currentColor; }
+  .nav div.on { color: var(--marca); }
+  .nav div:nth-child(2) i { border-radius: 50%; }
+  .nav div:nth-child(3) i { border-radius: 3px 3px 8px 8px; }
+  .hero { margin-top: 70px; }
+  .hero .logo { font-size: 30px; margin-bottom: 30px; }
+  .hero .logo svg { width: 46px; height: 46px; }
+  .hero h1 { font-size: 34px; }
+  .beneficios { margin-top: 26px; }
+  .beneficios div { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; font-size: 16.5px; }
+  .muestra { display: flex; flex-direction: column; gap: 8px; margin-top: 30px; }
+  .muestra div { display: flex; gap: 10px; align-items: center; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; padding: 10px 12px; font-size: 15px; font-weight: 600; }
+  .muestra div span:last-child { margin-left: auto; font-weight: 400; color: var(--tinta-2); font-size: 13.5px; }
+  /* wireframe: los textos de contenido pasan a líneas grises (esquema de cajas, sin diseño final) */
+  body.wire .sub, body.wire .simple, body.wire .aviso > span:last-child, body.wire .dd, body.wire .op small,
+  body.wire .muestra div span:last-child, body.wire .resumen span[style], body.wire .tarjeta > div[style*="font-size:15px"],
+  body.wire .archivo span[style*="flex:1"] span, body.wire .tabla td, body.wire .kv span, body.wire .eti {
+    color: transparent !important; background-image: repeating-linear-gradient(to bottom, #d2d2d2 0 8px, transparent 8px 19px);
+    background-position: 0 5px; border-radius: 3px; -webkit-text-fill-color: transparent;
+  }
+  body.wire .chip { color: transparent !important; -webkit-text-fill-color: transparent; min-width: 54px; }
+  body.wire .barra span:first-child { color: #9e9e9e; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="logo" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="22" fill="#15213b"/>
+      <circle cx="24" cy="24" r="16" fill="none" stroke="#2fb67a" stroke-width="3.2" stroke-dasharray="70 31" stroke-linecap="round" transform="rotate(-90 24 24)"/>
+      <path d="M17 24.5l5 5 9.5-10" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="tic" viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2L18.5 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="guia"><b>Prototipo «Al Día»</b>Tarea completa: Felipe, diseñador independiente, confirma que quedó al día con octubre. En el perfil, elige «Tengo un negocio» y «Sí» para ver el flujo de Carolina con su contador.<br><br><a data-accion="reiniciar">Volver al inicio</a></div>
+<div class="telefono" id="tel">
+<!-- 1 · Bienvenida -->
+<section class="pantalla" data-p="1">
+  <div class="barra"><span>10:24</span><span class="ic"><i></i><i></i><i></i></span></div>
+  <div class="cuerpo hero">
+    <div class="logo"><svg><use href="#logo"/></svg>Al Día</div>
+    <h1>¿Estás al día con el SII? Descúbrelo en un minuto.</h1>
+    <p class="sub">Tus obligaciones del mes en un semáforo, explicadas en simple.</p>
+    <div class="muestra">
+      <div><span class="punto v"></span><span>Boletas de octubre</span><span>listas</span></div>
+      <div><span class="punto a"></span><span>F29 de octubre</span><span>vence vie 20</span></div>
+      <div><span class="punto r"></span><span>Comprobante</span><span>falta subirlo</span></div>
+    </div>
+  </div>
+  <div class="pie-acc">
+    <div class="btn" data-ir="2">Empezar</div>
+    <div class="enlace" data-ir="3">Ya tengo cuenta</div>
+  </div>
+</section>
+
+<!-- 2 · Perfil -->
+<section class="pantalla" data-p="2">
+  <div class="barra"><span>10:24</span><span class="ic"><i></i><i></i><i></i></span></div>
+  <div class="cuerpo">
+    <div class="pasos"><i class="ok"></i><i></i></div>
+    <h1>¿A qué te dedicas?</h1>
+    <p class="sub">Con esto sabemos qué obligaciones mostrarte.</p>
+    <div class="op"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5-5h-13zM5 10v9h14v-9M10 19v-5h4v5"/></svg></span><span>Tengo un negocio<small>Almacén, tienda, local</small></span><span class="marca"></span></div>
+    <div class="op sel"><span class="ico"><svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></svg></span><span>Emito boletas de honorarios<small>Trabajo independiente</small></span><span class="marca"></span></div>
+    <div class="op"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 21V8l8-4 8 4v13M9 21v-6h6v6M8 11h.01M16 11h.01"/></svg></span><span>Tengo una empresa de servicios<small>Con trabajadores o facturas</small></span><span class="marca"></span></div>
+    <p class="eti" style="margin-top:14px">¿Tienes contador?</p>
+    <div class="dos"><div class="op">Sí</div><div class="op sel">No</div></div>
+  </div>
+  <div class="pie-acc"><div class="btn" data-accion="perfil">Continuar</div></div>
+</section>
+
+<!-- 3 · Tu mes -->
+<section class="pantalla" data-p="3">
+  <div class="barra"><span>10:25</span><span class="ic"><i></i><i></i><i></i></span></div>
+  <div class="cuerpo">
+    <div class="top"><div class="logo" style="font-size:19px"><svg style="width:28px;height:28px"><use href="#logo"/></svg>Al Día</div><div class="avatar" style="width:36px;height:36px;font-size:14px">FA</div></div>
+    <p class="eti">Hola, Felipe · sábado 14 de noviembre</p>
+    <h1>Tu mes: octubre</h1>
+    <div class="resumen" id="res" style="margin-top:10px">
+      <div class="anillo"><span>2/3</span></div>
+      <div><b style="font-size:17px">Te falta 1 paso</b><br><span style="font-size:14.5px;color:var(--tinta-2)">Pagar el F29 de octubre y subir el comprobante.</span></div>
+    </div>
+    <div class="tarjeta" style="padding:2px 16px">
+      <div class="fila-ob"><span class="punto v"></span><span class="tx"><span class="tt">Boletas de octubre</span><br><span class="dd">3 boletas registradas</span></span><span class="chip v">Listo</span></div>
+      <div class="fila-ob" data-ir="4" id="f29"><span class="punto a"></span><span class="tx"><span class="tt">F29 de octubre</span><br><span class="dd">PPM de honorarios · vence vie 20</span></span><span class="chip a">6 días</span></div>
+      <div class="fila-ob" data-ir="6" id="comp"><span class="punto r"></span><span class="tx"><span class="tt">Comprobante del pago</span><br><span class="dd">Falta subirlo</span></span><span class="chip r">Falta</span></div>
+      <div class="fila-ob"><span class="punto g"></span><span class="tx"><span class="tt">Renta anual (F22)</span><br><span class="dd">Abril de 2027</span></span><span class="chev"></span></div>
+    </div>
+  </div>
+  <div class="pie-acc" style="padding-bottom:12px"><div class="btn" data-ir="4">Ver qué me falta</div></div>
+  <div class="nav"><div class="on" data-accion="mimes"><i></i>Mi mes</div><div data-accion="respaldos"><i></i>Respaldos</div><div data-accion="contador"><i></i>Contador</div><div data-ir="2"><i></i>Perfil</div></div>
+</section>
+
+<!-- 4 · Detalle, paso 1: qué es -->
+<section class="pantalla" data-p="4">
+  <div class="barra"><span>10:25</span><span class="ic"><i></i><i></i><i></i></span></div>
+  <div class="cuerpo">
+    <div class="top"><span class="volver" data-accion="mimes">Tu mes</span><span class="chip a">Vence vie 20 nov</span></div>
+    <div class="pasos"><i class="ok"></i><i></i><i></i></div>
+    <p class="eti">Paso 1 de 3 · Qué es</p>
+    <h1>F29 de octubre</h1>
+    <div class="tarjeta simple">
+      En octubre hiciste <b>una boleta a una persona</b>. Las personas no retienen impuesto, así que <b>te toca pagarlo a ti</b>: el <b>15,25 %</b> de esa boleta, como pago provisional mensual (PPM).
+    </div>
+    <div class="aviso"><span class="i">i</span><span>El <b>PPM</b> es un adelanto de tu impuesto a la renta. En abril se descuenta de lo que debas pagar, o te lo devuelven.</span></div>
+    <div class="aviso"><span class="i">i</span><span>Tus otras 2 boletas fueron a empresas: <b>ellas ya retuvieron el impuesto</b>. No tienes que hacer nada con esas.</span></div>
+  </div>
+  <div class="pie-acc"><div class="btn" data-ir="5">Siguiente: cuánto pagar</div></div>
+</section>
+
+<!-- 5 · Detalle, paso 2: cuánto y cuándo -->
+<section class="pantalla" data-p="5">
+  <div class="barra"><span>10:26</span><span class="ic"><i></i><i></i><i></i></span></div>
+  <div class="cuerpo">
+    <div class="top"><span class="volver" data-ir="4">Paso 1</span><span class="chip a">Vence vie 20 nov</span></div>
+    <div class="pasos"><i class="ok"></i><i class="ok"></i><i></i></div>
+    <p class="eti">Paso 2 de 3 · Cuánto y cuándo</p>
+    <h1>Pagas $61.000</h1>
+    <div class="tarjeta">
+      <table class="tabla">
+        <tr><td>Estudio Norte SpA</td><td>$650.000 <span class="sin">· retuvo</span></td></tr>
+        <tr><td>Café Brote Ltda.</td><td>$420.000 <span class="sin">· retuvo</span></td></tr>
+        <tr><td>Persona natural</td><td>$400.000</td></tr>
+        <tr class="tot"><td>15,25 % de $400.000</td><td>$61.000</td></tr>
+      </table>
+    </div>
+    <div class="tarjeta" style="display:flex;gap:14px;align-items:center">
+      <div style="text-align:center;min-width:54px"><div class="eti" style="margin:0">Nov</div><div style="font-family:var(--titulo);font-size:30px;font-weight:600;line-height:1">20</div></div>
+      <div style="font-size:15px">Hasta el <b>viernes 20 de noviembre</b>, porque emites boletas electrónicas y pagas en línea. Si no, el plazo es el día 12.</div>
+    </div>
+    <div class="aviso"><span class="i">i</span><span>Se paga en <b>sii.cl</b> → Impuestos mensuales → Declarar IVA (F29). Te llevamos al formulario con los montos.</span></div>
+  </div>
+  <div class="pie-acc">
+    <div class="btn" data-accion="sii">Ir a pagar en sii.cl</div>
+    <div class="btn sec" data-ir="6">Ya pagué: subir comprobante</div>
+  </div>
+</section>
+
+<!-- 6 · Detalle, paso 3: subir comprobante -->
+<section class="pantalla" data-p="6">
+  <div class="barra"><span>10:41</span><span class="ic"><i></i><i></i><i></i></span></div>
+  <div class="cuerpo">
+    <div class="top"><span class="volver" data-ir="5">Paso 2</span><span class="chip a">Vence vie 20 nov</span></div>
+    <div class="pasos"><i class="ok"></i><i class="ok"></i><i class="ok"></i></div>
+    <p class="eti">Paso 3 de 3 · Respaldo</p>
+    <h1>Sube el comprobante</h1>
+    <p class="sub">El PDF que te da el SII al pagar, o una foto de la pantalla.</p>
+    <div class="subida" data-accion="subir"><b>Toca para elegir un archivo</b>PDF, JPG o PNG · también desde tu correo</div>
+    <div class="tarjeta archivo" id="archivo" style="display:none">
+      <span class="pdf">PDF</span>
+      <span style="flex:1"><b style="font-size:15.5px">F29 octubre 2026.pdf</b><br><span style="font-size:13.5px;color:var(--tinta-2)">Subido · 84 KB · hoy 10:41</span></span>
+      <span class="check-ok"><svg><use href="#tic"/></svg></span>
+    </div>
+    <div class="aviso"><span class="i">i</span><span>Revisamos que el comprobante sea del <b>período octubre 2026</b> y que el monto pagado sea <b>$61.000</b>.</span></div>
+  </div>
+  <div class="pie-acc"><div class="btn" data-accion="confirmar">Confirmar y cerrar el trámite</div></div>
+</section>
+
+<!-- 7 · Trámite cerrado -->
+<section class="pantalla" data-p="7">
+  <div class="barra"><span>10:41</span><span class="ic"><i></i><i></i><i></i></span></div>
+  <div class="cuerpo listo">
+    <div class="sello"><div><svg><use href="#tic"/></svg></div></div>
+    <h1>¡Estás al día con octubre!</h1>
+    <p class="sub">Tu F29 quedó pagado y el comprobante, guardado.</p>
+    <div class="tarjeta" style="text-align:left">
+      <div class="kv"><span>Formulario</span><span>F29 · octubre 2026</span></div>
+      <div class="kv"><span>Pagaste</span><span>$61.000</span></div>
+      <div class="kv"><span>Fecha</span><span>sáb 14 nov · 10:38</span></div>
+      <div class="kv"><span>Estado</span><span><span class="chip v">Cerrado</span></span></div>
+    </div>
+    <div class="tarjeta" style="text-align:left;display:flex;gap:12px;align-items:center">
+      <span class="punto g"></span><span style="flex:1;font-size:15px"><b>Lo próximo:</b> te avisamos antes de que venza el F29 de noviembre.</span>
+    </div>
+  </div>
+  <div class="pie-acc">
+    <div class="btn" data-ir="8">Ver mi comprobante explicado</div>
+    <div class="btn sec" data-accion="mimes">Volver a mi mes</div>
+  </div>
+</section>
+
+<!-- 8 · Comprobante explicado -->
+<section class="pantalla" data-p="8">
+  <div class="barra"><span>10:42</span><span class="ic"><i></i><i></i><i></i></span></div>
+  <div class="cuerpo">
+    <div class="top"><span class="volver" data-ir="7">Listo</span><span class="chip v">Cerrado</span></div>
+    <p class="eti">Tu comprobante, en simple</p>
+    <h1>Qué dice tu F29</h1>
+    <div class="tarjeta">
+      <div class="kv"><span>PPM de honorarios (lo que adelantaste)</span><span>$61.000</span></div>
+      <div class="kv"><span>Total pagado</span><span>$61.000</span></div>
+      <div class="kv"><span>Período</span><span>Octubre 2026</span></div>
+    </div>
+    <div class="tarjeta simple" style="font-size:16px">
+      <b>En palabras simples:</b> le adelantaste $61.000 al SII por la boleta que le hiciste a una persona en octubre. En la renta de abril, ese monto <b>se descuenta</b> de tu impuesto.
+    </div>
+    <div class="tarjeta archivo"><span class="pdf">PDF</span><span style="flex:1;font-size:15px"><b>F29 octubre 2026.pdf</b><br><span style="color:var(--tinta-2);font-size:13.5px">Guardado en Respaldos · 2026</span></span></div>
+  </div>
+  <div class="pie-acc"><div class="btn" data-accion="mimes">Volver a mi mes</div><div class="btn sec" data-accion="pdf">Descargar PDF</div></div>
+</section>
+
+<!-- 9 · Compartir con el contador (flujo de Carolina) -->
+<section class="pantalla" data-p="9">
+  <div class="barra"><span>18:05</span><span class="ic"><i></i><i></i><i></i></span></div>
+  <div class="cuerpo">
+    <div class="top"><span class="volver" data-ir="11">Tu mes</span><span></span></div>
+    <p class="eti">Hola, Carolina · almacén</p>
+    <h1>Compartir con tu contador</h1>
+    <p class="sub">Tu contador ve el estado de tu mes y tus respaldos. No puede cambiar nada.</p>
+    <div class="tarjeta cont">
+      <span class="avatar">JP</span>
+      <span style="flex:1"><b>Jorge P.</b><br><span style="font-size:14px;color:var(--tinta-2)">Contador · jorge.p@correo.cl</span></span>
+      <span class="check-ok"><svg><use href="#tic"/></svg></span>
+    </div>
+    <p class="eti" style="margin-top:8px">Qué va a ver</p>
+    <div class="tarjeta" style="padding:2px 16px">
+      <div class="fila-ob"><span class="punto v"></span><span class="tx"><span class="tt">IVA de octubre (F29)</span><br><span class="dd">Pagado el 12 nov</span></span></div>
+      <div class="fila-ob"><span class="punto a"></span><span class="tx"><span class="tt">Facturas de proveedores</span><br><span class="dd">2 por revisar</span></span></div>
+      <div class="fila-ob"><span class="punto v"></span><span class="tx"><span class="tt">Respaldos de octubre</span><br><span class="dd">14 documentos</span></span></div>
+    </div>
+  </div>
+  <div class="pie-acc"><div class="btn" data-accion="whatsapp">Enviar por WhatsApp</div><div class="btn sec" data-accion="copiar">Copiar enlace</div></div>
+</section>
+
+<!-- 10 · Perfil de Carolina (flujo 2) -->
+<section class="pantalla" data-p="10">
+  <div class="barra"><span>18:03</span><span class="ic"><i></i><i></i><i></i></span></div>
+  <div class="cuerpo">
+    <div class="pasos"><i class="ok"></i><i></i></div>
+    <h1>¿A qué te dedicas?</h1>
+    <p class="sub">Con esto sabemos qué obligaciones mostrarte.</p>
+    <div class="op sel"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5-5h-13zM5 10v9h14v-9M10 19v-5h4v5"/></svg></span><span>Tengo un negocio<small>Almacén, tienda, local</small></span><span class="marca"></span></div>
+    <div class="op"><span class="ico"><svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></svg></span><span>Emito boletas de honorarios<small>Trabajo independiente</small></span><span class="marca"></span></div>
+    <div class="op"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 21V8l8-4 8 4v13M9 21v-6h6v6M8 11h.01M16 11h.01"/></svg></span><span>Tengo una empresa de servicios<small>Con trabajadores o facturas</small></span><span class="marca"></span></div>
+    <p class="eti" style="margin-top:14px">¿Tienes contador?</p>
+    <div class="dos"><div class="op sel">Sí</div><div class="op">No</div></div>
+  </div>
+  <div class="pie-acc"><div class="btn" data-ir="11">Continuar</div></div>
+</section>
+
+<!-- 11 · Tu mes de Carolina (flujo 2) -->
+<section class="pantalla" data-p="11">
+  <div class="barra"><span>18:04</span><span class="ic"><i></i><i></i><i></i></span></div>
+  <div class="cuerpo">
+    <div class="top"><div class="logo" style="font-size:19px"><svg style="width:28px;height:28px"><use href="#logo"/></svg>Al Día</div><div class="avatar" style="width:36px;height:36px;font-size:14px">CM</div></div>
+    <p class="eti">Hola, Carolina · sábado 14 de noviembre</p>
+    <h1>Tu mes: octubre</h1>
+    <div class="resumen" style="margin-top:10px">
+      <div class="anillo"><span>2/3</span></div>
+      <div><b style="font-size:17px">Casi al día</b><br><span style="font-size:14.5px;color:var(--tinta-2)">Tu contador tiene que revisar 2 facturas de proveedores.</span></div>
+    </div>
+    <div class="tarjeta" style="padding:2px 16px">
+      <div class="fila-ob"><span class="punto v"></span><span class="tx"><span class="tt">IVA de octubre (F29)</span><br><span class="dd">Pagado el 12 nov</span></span><span class="chip v">Listo</span></div>
+      <div class="fila-ob"><span class="punto a"></span><span class="tx"><span class="tt">Facturas de proveedores</span><br><span class="dd">2 por revisar con tu contador</span></span><span class="chip a">Revisar</span></div>
+      <div class="fila-ob"><span class="punto v"></span><span class="tx"><span class="tt">Respaldos de octubre</span><br><span class="dd">14 documentos guardados</span></span><span class="chip v">Listo</span></div>
+    </div>
+  </div>
+  <div class="pie-acc" style="padding-bottom:12px"><div class="btn" data-ir="9">Compartir con mi contador</div></div>
+  <div class="nav"><div class="on" data-accion="mimes"><i></i>Mi mes</div><div data-accion="respaldos"><i></i>Respaldos</div><div data-accion="contador"><i></i>Contador</div><div data-ir="2"><i></i>Perfil</div></div>
+</section>
+
+
+<div class="aviso-flot" id="aviso"></div>
+</div>
+<script>
+  const tel = document.getElementById('tel');
+  const estado = { cerrado: false, subido: false, perfil: 'felipe' };
+  function ir(n) {
+    document.querySelectorAll('.pantalla').forEach(s => s.classList.toggle('activa', s.dataset.p == n));
+    if (history.replaceState) history.replaceState(null, '', '#p' + n);
+  }
+  let t;
+  function aviso(txt) {
+    const a = document.getElementById('aviso');
+    a.textContent = txt; a.classList.add('ver');
+    clearTimeout(t); t = setTimeout(() => a.classList.remove('ver'), 2600);
+  }
+  function marcarCerrado() {
+    const res = document.getElementById('res');
+    res.style.background = 'var(--verde-suave)'; res.style.borderColor = '#bfe5cf';
+    res.innerHTML = '<div style="width:54px;height:54px;border-radius:50%;flex:none;background:var(--verde);display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px">3/3</div>' +
+      '<div><b style="font-size:17px">¡Estás al día con octubre!</b><br><span style="font-size:14.5px;color:var(--tinta-2)">Te avisamos antes del próximo vencimiento.</span></div>';
+    const f = document.getElementById('f29'), c = document.getElementById('comp');
+    f.querySelector('.punto').className = 'punto v'; f.querySelector('.dd').textContent = 'Pagado el sáb 14 nov';
+    f.querySelector('.chip').className = 'chip v'; f.querySelector('.chip').textContent = 'Listo';
+    c.querySelector('.punto').className = 'punto v'; c.querySelector('.dd').textContent = 'Guardado en Respaldos';
+    c.querySelector('.chip').className = 'chip v'; c.querySelector('.chip').textContent = 'Listo';
+    f.dataset.ir = '8'; c.dataset.ir = '8';
+    document.querySelector('.pantalla[data-p="3"] .pie-acc .btn').textContent = 'Ver mi comprobante explicado';
+    document.querySelector('.pantalla[data-p="3"] .pie-acc .btn').dataset.ir = '8';
+  }
+  const acciones = {
+    perfil() {
+      const s2 = document.querySelector('.pantalla[data-p="2"]');
+      const negocio = s2.querySelectorAll('.cuerpo > .op')[0].classList.contains('sel');
+      const conContador = s2.querySelector('.dos .op').classList.contains('sel');
+      estado.perfil = negocio ? 'carolina' : 'felipe';
+      if (negocio) { ir(11); if (!conContador) aviso('Para Carolina mostramos el flujo con contador.'); }
+      else ir(3);
+    },
+    mimes() { ir(estado.perfil === 'carolina' ? 11 : 3); },
+    sii() { aviso('En la app real se abre sii.cl con los montos listos. Aquí, toca «Ya pagué».'); },
+    subir() {
+      estado.subido = true;
+      document.getElementById('archivo').style.display = 'flex';
+      document.querySelector('.subida').style.display = 'none';
+    },
+    confirmar() {
+      if (!estado.subido) { aviso('Primero sube el comprobante del pago.'); return; }
+      estado.cerrado = true; marcarCerrado(); ir(7);
+    },
+    pdf() { aviso('Se descargaría el PDF del comprobante.'); },
+    whatsapp() { aviso('Listo: tu contador recibió el enlace por WhatsApp.'); },
+    copiar() { aviso('Enlace copiado. Tu contador solo puede verlo.'); },
+    respaldos() { aviso('Respaldos: aquí quedan guardados tus comprobantes.'); },
+    contador() { estado.perfil === 'carolina' ? ir(9) : aviso('Felipe no tiene contador. Elige «Sí» en el perfil para verlo.'); },
+    reiniciar() { location.hash = ''; location.reload(); },
+  };
+  document.addEventListener('click', e => {
+    const op = e.target.closest('.op');
+    if (op) {
+      const grupo = op.parentElement.classList.contains('dos') ? op.parentElement.querySelectorAll('.op')
+        : op.closest('.cuerpo').querySelectorAll(':scope > .op');
+      grupo.forEach(o => o.classList.toggle('sel', o === op));
+      return;
+    }
+    const el = e.target.closest('[data-ir], [data-accion]');
+    if (!el) return;
+    if (el.dataset.ir) ir(el.dataset.ir); else acciones[el.dataset.accion] && acciones[el.dataset.accion]();
+  });
+  function ajustar() {
+    const movil = innerWidth <= 500;
+    const s = movil ? Math.min(innerWidth / 390, innerHeight / 844) : Math.min(1, (innerHeight - 48) / 844, (innerWidth - 24) / 390);
+    tel.style.transform = 'scale(' + s + ')';
+  }
+  addEventListener('resize', ajustar); ajustar();
+  ir(1);
+</script>
+</body>
+</html>
