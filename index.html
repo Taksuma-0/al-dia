@@ -40,8 +40,10 @@
   [data-ir], [data-accion], .op { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .btn[data-ir]:active, .btn[data-accion]:active { filter: brightness(.92); }
   .fila-ob[data-ir]:hover { background: var(--gris-suave); }
-  .aviso-flot { position: absolute; left: 20px; right: 20px; bottom: 110px; background: #15213b; color: #fff; border-radius: 14px; padding: 13px 16px; font-size: 15px; box-shadow: 0 10px 30px rgba(0,0,0,.25); opacity: 0; transform: translateY(10px); transition: .25s; pointer-events: none; z-index: 5; }
+  .campo { border: 1.5px solid var(--borde); border-radius: 12px; padding: 13px 14px; background: var(--tarjeta); color: var(--tinta-3); font-size: 16px; margin-bottom: 12px; }
+  .aviso-flot { position: absolute; left: 20px; right: 20px; top: 56px; background: #15213b; color: #fff; border-radius: 14px; padding: 13px 16px; font-size: 15px; box-shadow: 0 10px 30px rgba(0,0,0,.25); opacity: 0; transform: translateY(10px); transition: .25s; pointer-events: none; z-index: 5; }
   .aviso-flot.ver { opacity: 1; transform: none; }
+  .aviso-flot { transform: translateY(-10px); }
   .guia { position: fixed; left: 28px; top: 28px; max-width: 300px; font-size: 14.5px; color: #4a5570; line-height: 1.45; }
   .guia b { display: block; font-family: var(--titulo); font-size: 22px; color: #15213b; margin-bottom: 6px; }
   .guia a { color: #1f4fa3; font-weight: 600; cursor: pointer; text-decoration: underline; }
@@ -210,7 +212,7 @@
 <section class="pantalla" data-p="2">
   <div class="barra"><span>10:24</span><span class="ic"><i></i><i></i><i></i></span></div>
   <div class="cuerpo">
-    <div class="pasos"><i class="ok"></i><i></i></div>
+    <div class="top" style="margin-bottom:8px"><span class="volver" data-ir="1">Inicio</span><span></span></div><div class="pasos"><i class="ok"></i><i></i></div>
     <h1>¿A qué te dedicas?</h1>
     <p class="sub">Con esto sabemos qué obligaciones mostrarte.</p>
     <div class="op"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5-5h-13zM5 10v9h14v-9M10 19v-5h4v5"/></svg></span><span>Tengo un negocio<small>Almacén, tienda, local</small></span><span class="marca"></span></div>
@@ -237,7 +239,7 @@
       <div class="fila-ob"><span class="punto v"></span><span class="tx"><span class="tt">Boletas de octubre</span><br><span class="dd">3 boletas registradas</span></span><span class="chip v">Listo</span></div>
       <div class="fila-ob" data-ir="4" id="f29"><span class="punto a"></span><span class="tx"><span class="tt">F29 de octubre</span><br><span class="dd">PPM de honorarios · vence vie 20</span></span><span class="chip a">6 días</span></div>
       <div class="fila-ob" data-ir="6" id="comp"><span class="punto r"></span><span class="tx"><span class="tt">Comprobante del pago</span><br><span class="dd">Falta subirlo</span></span><span class="chip r">Falta</span></div>
-      <div class="fila-ob"><span class="punto g"></span><span class="tx"><span class="tt">Renta anual (F22)</span><br><span class="dd">Abril de 2027</span></span><span class="chev"></span></div>
+      <div class="fila-ob" data-ir="13"><span class="punto g"></span><span class="tx"><span class="tt">Renta anual (F22)</span><br><span class="dd">Abril de 2027</span></span><span class="chev"></span></div>
     </div>
   </div>
   <div class="pie-acc" style="padding-bottom:12px"><div class="btn" data-ir="4">Ver qué me falta</div></div>
@@ -284,7 +286,7 @@
     <div class="aviso"><span class="i">i</span><span>Se paga en <b>sii.cl</b> → Impuestos mensuales → Declarar IVA (F29). Te llevamos al formulario con los montos.</span></div>
   </div>
   <div class="pie-acc">
-    <div class="btn" data-accion="sii">Ir a pagar en sii.cl</div>
+    <div class="btn" data-ir="12">Ir a pagar en sii.cl</div>
     <div class="btn sec" data-ir="6">Ya pagué: subir comprobante</div>
   </div>
 </section>
@@ -379,7 +381,7 @@
 <section class="pantalla" data-p="10">
   <div class="barra"><span>18:03</span><span class="ic"><i></i><i></i><i></i></span></div>
   <div class="cuerpo">
-    <div class="pasos"><i class="ok"></i><i></i></div>
+    <div class="top" style="margin-bottom:8px"><span class="volver" data-ir="1">Inicio</span><span></span></div><div class="pasos"><i class="ok"></i><i></i></div>
     <h1>¿A qué te dedicas?</h1>
     <p class="sub">Con esto sabemos qué obligaciones mostrarte.</p>
     <div class="op sel"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5-5h-13zM5 10v9h14v-9M10 19v-5h4v5"/></svg></span><span>Tengo un negocio<small>Almacén, tienda, local</small></span><span class="marca"></span></div>
@@ -410,6 +412,51 @@
   </div>
   <div class="pie-acc" style="padding-bottom:12px"><div class="btn" data-ir="9">Compartir con mi contador</div></div>
   <div class="nav"><div class="on" data-accion="mimes"><i></i>Mi mes</div><div data-accion="respaldos"><i></i>Respaldos</div><div data-accion="contador"><i></i>Contador</div><div data-ir="2"><i></i>Perfil</div></div>
+</section>
+<!-- 12 · Pagar en sii.cl (mejora P1) -->
+<section class="pantalla" data-p="12">
+  <div class="barra"><span>10:27</span><span class="ic"><i></i><i></i><i></i></span></div>
+  <div class="cuerpo">
+    <div class="top"><span class="volver" data-ir="5">Paso 2</span><span class="chip a">Vence vie 20 nov</span></div>
+    <div class="pasos"><i class="ok"></i><i class="ok"></i><i></i></div>
+    <p class="eti">Pagar en sii.cl</p>
+    <h1>Te llevamos al SII</h1>
+    <p class="sub">Se abre sii.cl con tu F29 de octubre listo para pagar.</p>
+    <div class="tarjeta">
+      <div class="kv"><span>Formulario</span><span>F29 · octubre 2026</span></div>
+      <div class="kv"><span>Monto a pagar</span><span>$61.000</span></div>
+      <div class="kv"><span>Plazo</span><span>viernes 20 de noviembre</span></div>
+    </div>
+    <div class="aviso"><span class="i">i</span><span><b>Cuando termines de pagar</b>, vuelve aquí y sube el comprobante que te entrega el SII. Así cerramos el trámite.</span></div>
+  </div>
+  <div class="pie-acc"><div class="btn" data-ir="6">Ya pagué: subir comprobante</div><div class="btn sec" data-ir="5">Todavía no pago</div></div>
+</section>
+
+<!-- 13 · Renta anual F22 (mejora P3) -->
+<section class="pantalla" data-p="13">
+  <div class="barra"><span>10:30</span><span class="ic"><i></i><i></i><i></i></span></div>
+  <div class="cuerpo">
+    <div class="top"><span class="volver" data-accion="mimes">Tu mes</span><span class="chip" style="background:var(--gris-suave);color:var(--tinta-2)">Abril 2027</span></div>
+    <p class="eti">Más adelante</p>
+    <h1>Renta anual (F22)</h1>
+    <div class="tarjeta simple">En <b>abril de 2027</b> declaras tu renta del año 2026. Lo que adelantaste como <b>PPM</b> durante el año se descuenta de tu impuesto, o te lo devuelven.</div>
+    <div class="aviso"><span class="i">i</span><span>Te avisamos en <b>marzo</b> para que prepares tu declaración. No tienes que hacer nada ahora.</span></div>
+  </div>
+  <div class="pie-acc"><div class="btn" data-accion="mimes">Volver a mi mes</div></div>
+</section>
+
+<!-- 14 · Invitar a tu contador (mejora P2) -->
+<section class="pantalla" data-p="14">
+  <div class="barra"><span>10:31</span><span class="ic"><i></i><i></i><i></i></span></div>
+  <div class="cuerpo">
+    <div class="top"><span class="volver" data-accion="mimes">Tu mes</span><span></span></div>
+    <p class="eti">Opcional</p>
+    <h1>¿Trabajas con un contador?</h1>
+    <p class="sub">Invítalo y verá el estado de tu mes y tus respaldos. No puede cambiar nada.</p>
+    <div class="campo">correo de tu contador</div>
+    <div class="aviso"><span class="i">i</span><span>Puedes dejar de compartir cuando quieras desde <b>Perfil</b>.</span></div>
+  </div>
+  <div class="pie-acc"><div class="btn" data-accion="invitar">Enviar invitación</div><div class="btn sec" data-accion="mimes">Ahora no</div></div>
 </section>
 
 
@@ -466,7 +513,8 @@
     whatsapp() { aviso('Listo: tu contador recibió el enlace por WhatsApp.'); },
     copiar() { aviso('Enlace copiado. Tu contador solo puede verlo.'); },
     respaldos() { aviso('Respaldos: aquí quedan guardados tus comprobantes.'); },
-    contador() { estado.perfil === 'carolina' ? ir(9) : aviso('Felipe no tiene contador. Elige «Sí» en el perfil para verlo.'); },
+    contador() { estado.perfil === 'carolina' ? ir(9) : ir(14); },
+    invitar() { aviso('Invitación enviada. Tu contador recibirá un correo.'); setTimeout(() => acciones.mimes(), 1400); },
     reiniciar() { location.hash = ''; location.reload(); },
   };
   document.addEventListener('click', e => {
